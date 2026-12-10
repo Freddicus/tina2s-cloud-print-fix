@@ -1,0 +1,12 @@
+# Throttling proxy for Tina2S cloud downloads. See ../../README.md.
+# Settings live in .env (copy .env.example). The printer always connects to port 80, so this must own port 80.
+services:
+  tina2s-proxy:
+    image: nginx:stable-alpine
+    container_name: tina2s-proxy
+    ports:
+      - "80:80"
+    env_file: .env
+    volumes:
+      - ./templates:/etc/nginx/templates:ro
+    restart: unless-stopped

@@ -1,0 +1,8 @@
+# GitHub Pages: publish from the main branch, root folder. README.md becomes the home page.
+title: Tina2S cloud-print fix
+description: Why WEEDO Tina2S cloud prints from Poloprint hang at "downloading 0%", and a working fix.
+theme: jekyll-theme-cayman
+exclude:
+  - proxy
+  - scripts
+  - LICENSE

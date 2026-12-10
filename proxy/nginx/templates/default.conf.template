@@ -1,0 +1,47 @@
+# Generated into /etc/nginx/conf.d/default.conf at container start; ${PRINTER_IP}, ${RATE_LIMIT} and
+# ${UPSTREAM_DNS} come from .env.
+
+# The storage host name is longer than nginx allows by default.
+server_names_hash_bucket_size 128;
+
+# Anything that isn't the storage host name: close the connection without an answer.
+server {
+    listen 80 default_server;
+    return 444;
+}
+
+server {
+    listen 80;
+    server_name poloprintcloud-storage.oss-accelerate.aliyuncs.com;
+
+    # Look up Alibaba through public DNS at request time. The LAN resolver points this name at us,
+    # so using it here would make the proxy fetch from itself.
+    resolver ${UPSTREAM_DNS} valid=300s ipv6=off;
+    resolver_timeout 10s;
+    set $oss poloprintcloud-storage.oss-accelerate.aliyuncs.com;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $oss;          # the storage service picks the bucket from the Host header
+    proxy_connect_timeout 15s;
+    proxy_read_timeout 60s;
+
+    # Used by scripts/check.sh from any computer on the LAN: proves the proxy can reach Alibaba.
+    # Alibaba answers this with an error document of its own (that's expected).
+    location = /__tina2s_proxy_check {
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        deny all;
+        proxy_pass http://$oss/;
+        add_header X-Tina2s-Proxy ok always;
+    }
+
+    # The printer's downloads: only the printer may use them, and they're slowed down on the way out.
+    location / {
+        allow ${PRINTER_IP};
+        allow 127.0.0.1;
+        deny all;
+        proxy_pass http://$oss;
+        limit_rate ${RATE_LIMIT};
+    }
+}

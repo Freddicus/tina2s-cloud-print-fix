@@ -1,0 +1,5 @@
+# Your local proxy settings
+proxy/nginx/.env
+# Jekyll (local preview)
+_site/
+.jekyll-cache/
