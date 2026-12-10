@@ -24,14 +24,19 @@ works today, without waiting for a firmware update.
 ## The fix, in one picture
 
 ```mermaid
-flowchart LR
-    app["Poloprint app"] -->|"print job"| cloud["Poloprint cloud"]
-    cloud -->|"'download this file'"| printer["Tina2S"]
-    printer -->|"1 · DNS: where is the storage server?"| dns["Your DNS<br/>(Pi-hole, AdGuard, router…)"]
-    dns -->|"2 · 'it's at 192.168.1.10'"| printer
-    printer -->|"3 · GET file"| proxy["Small proxy on your LAN<br/>(Raspberry Pi, NAS, PC)"]
-    proxy -->|"4 · fetch at full speed"| oss["Alibaba storage"]
-    proxy -->|"5 · hand it over at ≤160 KB/s"| printer
+sequenceDiagram
+    participant Printer as Tina2S
+    participant DNS as Your DNS
+    participant Proxy as Proxy on your LAN
+    participant OSS as Alibaba storage
+    Note over Printer: Poloprint says "download this file"
+    Printer->>DNS: Where is the storage server?
+    DNS-->>Printer: At the proxy (192.168.1.10)
+    Printer->>Proxy: GET the file
+    Proxy->>OSS: Same request
+    OSS-->>Proxy: File, at full speed
+    Proxy-->>Printer: File, at 160 KB/s or less
+    Note over Printer: Download completes, print starts
 ```
 
 You need two things on your home network:
